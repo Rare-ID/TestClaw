@@ -1,0 +1,93 @@
+[project]
+name = "testclaw"
+version = "0.1.0"
+description = "Agent-native test harness built on nanobot"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+  {name = "testclaw contributors"}
+]
+dependencies = [
+  "typer>=0.20.0,<1.0.0",
+  "litellm>=1.82.1,<2.0.0",
+  "pydantic>=2.12.0,<3.0.0",
+  "pydantic-settings>=2.12.0,<3.0.0",
+  "websockets>=16.0,<17.0",
+  "websocket-client>=1.9.0,<2.0.0",
+  "httpx>=0.28.0,<1.0.0",
+  "ddgs>=9.5.5,<10.0.0",
+  "oauth-cli-kit>=0.1.3,<1.0.0",
+  "loguru>=0.7.3,<1.0.0",
+  "readability-lxml>=0.8.4,<1.0.0",
+  "rich>=14.0.0,<15.0.0",
+  "croniter>=6.0.0,<7.0.0",
+  "dingtalk-stream>=0.24.0,<1.0.0",
+  "python-telegram-bot[socks]>=22.6,<23.0",
+  "lark-oapi>=1.5.0,<2.0.0",
+  "socksio>=1.0.0,<2.0.0",
+  "python-socketio>=5.16.0,<6.0.0",
+  "msgpack>=1.1.0,<2.0.0",
+  "slack-sdk>=3.39.0,<4.0.0",
+  "slackify-markdown>=0.2.0,<1.0.0",
+  "qq-botpy>=1.2.0,<2.0.0",
+  "python-socks[asyncio]>=2.8.0,<3.0.0",
+  "prompt-toolkit>=3.0.50,<4.0.0",
+  "mcp>=1.26.0,<2.0.0",
+  "json-repair>=0.57.0,<1.0.0",
+  "chardet>=3.0.2,<6.0.0",
+  "openai>=2.8.0",
+  "tiktoken>=0.12.0,<1.0.0",
+  "fastapi>=0.118.0,<1.0.0",
+  "uvicorn>=0.37.0,<1.0.0",
+  "jinja2>=3.1.6,<4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.0.0,<10.0.0",
+  "pytest-asyncio>=1.3.0,<2.0.0",
+  "ruff>=0.1.0",
+]
+
+[project.scripts]
+nanobot = "nanobot.cli.commands:app"
+testclaw = "nanobot.testclaw.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build]
+include = [
+  "nanobot/**/*.py",
+  "nanobot/templates/**/*.md",
+  "nanobot/skills/**/*.md",
+  "nanobot/skills/**/*.sh",
+  "nanobot/testclaw/templates/**/*.html",
+  "AGENTS.md",
+  "testclaw.md",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["nanobot"]
+
+[tool.hatch.build.targets.wheel.sources]
+"nanobot" = "nanobot"
+
+[tool.hatch.build.targets.wheel.force-include]
+"nanobot/bridge" = "nanobot/bridge"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
