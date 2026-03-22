@@ -62,9 +62,11 @@ python3 -m pip install -e .
 - Python 3.11+
 - A valid model provider configuration in `~/.nanobot/config.json`
 
+Run `testclaw onboard` once after installation to scaffold the shared `nanobot` config and workspace that `testclaw` reuses.
+
 ## Model Configuration
 
-`testclaw` reuses the `nanobot` provider system. You only need to configure the provider and the default model in `~/.nanobot/config.json`.
+`testclaw` reuses the `nanobot` provider system. Run `testclaw onboard` for the recommended bootstrap path. It delegates to the same onboarding flow as `nanobot onboard`, then reads the provider and default model from `~/.nanobot/config.json`.
 
 ### Example: OpenAI-compatible endpoint
 
@@ -108,9 +110,19 @@ python3 -m pip install -e .
 
 If you are using `testclaw` for the first time, the recommended path is the following.
 
-### 1. Configure the model first
+### 1. Bootstrap the shared runtime config
 
-Make sure `~/.nanobot/config.json` is usable before starting any test.
+Run:
+
+```bash
+testclaw onboard
+```
+
+This is a thin wrapper around `nanobot onboard`. It creates or refreshes the shared `~/.nanobot/config.json`, prepares the default workspace, and keeps `testclaw` aligned with the upstream provider onboarding flow.
+
+If you already use `nanobot`, you can keep using `nanobot onboard`; both commands target the same shared config.
+
+Before starting any test, make sure `~/.nanobot/config.json` is usable.
 
 At minimum, you need:
 
@@ -195,6 +207,7 @@ Do not rely on “just keep chatting” as a fake new test. The point of `testcl
 ### 7. Recommended end-to-end test loop
 
 ```bash
+testclaw onboard
 testclaw test start
 testclaw test inject "hello"
 testclaw test inject "draft a product plan"

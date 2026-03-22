@@ -226,6 +226,13 @@ Skill 的测试执行必须满足：
 
 ### 2026-03-22
 
+- 变更: 新增 `testclaw onboard` 命令，作为 `nanobot onboard` 的薄封装复用共享模型/provider onboarding；同时更新 README 中英文版，把首次使用路径明确为“先 onboard，再 start test”
+- 影响范围: CLI 入口、首次使用路径、README 模型配置说明、上游 onboarding 复用边界
+- 踩坑/问题: 如果在 `testclaw` 内再复制一套 provider/config 初始化逻辑，短期看起来更独立，但很容易和上游 `nanobot` 的 provider schema、workspace 初始化、channel 默认配置注入逐步漂移
+- 根因: 容易把“测试产品需要独立入口”误解成“连基础 onboarding 也要分叉实现”，没有把“测试会话隔离”和“共享模型接入配置”区分成两层职责
+- 预防规则: 以后凡是模型接入、provider 配置、默认 workspace 初始化这类基础设施能力，优先复用 `nanobot` 的 onboarding / config 加载逻辑；`testclaw` 只补自己的测试会话入口，不复制上游配置协议
+- 验证方式: 新增 CLI 测试确认 `testclaw onboard` 会委托到 `nanobot.cli.commands.onboard`，并通过 `pytest tests/test_testclaw_cli.py`
+
 - 变更: 将 README 中英文版重排为更像对外项目首页的结构，按“概览 -> 为什么需要 -> 核心能力 -> 安装/配置 -> 使用指南 -> Web -> 真实 IM -> 架构/产物 -> 致谢”的顺序组织；同时新增 `.gitignore`，忽略 `.playwright-cli`、`.pytest_cache` 与 `__pycache__`
 - 影响范围: README 对外展示结构、仓库提交内容、git 清洁度
 - 踩坑/问题: 如果 README 保持“边实现边堆内容”的顺序，虽然信息齐全，但首页不够像正式项目；如果没有 `.gitignore`，测试缓存和截图目录会被误加入仓库
@@ -387,6 +394,14 @@ Skill 的测试执行必须满足：
 - 预防规则: `testclaw` 每次测试必须创建独立 `workspace/testclaw/sessions/<session_id>/workspace`，Agent 只在该目录内运行；报告与事件日志放在会话根目录，reset 时销毁隔离 workspace
 - 验证方式: 通过 `test_start_inject_reset_creates_isolated_runtime` 验证 reset 后隔离 workspace 被删除，重新 start 时生成新的 `session_id` 与新的工作目录
 
+### PIT-006: 为 `testclaw` 单独复制一套 onboarding
+
+- 日期: 2026-03-22
+- 现象: 如果在 `testclaw` 里自己维护一套 provider/config 初始化流程，README、CLI 和真实运行时可能很快出现“入口写法一样、实际配置协议不同”的分叉
+- 根因: 没有把“测试入口独立”与“模型接入基础设施共享”分层处理，误把复用上游当成体验不完整
+- 预防规则: `testclaw` 可以提供自己的 onboarding 命令名，但实现必须优先委托上游 `nanobot onboard` 或同一套 config/provider 构造函数，不能复制 schema 和初始化逻辑
+- 验证方式: 通过 CLI 测试验证 `testclaw onboard` 委托到上游 onboarding；手工检查 README 中英文版都把它说明为共享配置入口
+
 ---
 
 ## 12. 决策记录
@@ -456,6 +471,12 @@ Skill 的测试执行必须满足：
 - 日期: 2026-03-21
 - 决策: README、产品文档、执行手册和前端文案默认采用中英文分离版本；页面在同一时刻只展示一种语言，并提供切换入口
 - 原因: 分离版本比混排版本更利于阅读、扫描和后续维护，也更符合用户对“中英文两版”的预期
+
+### DEC-012: `testclaw` 复用 `nanobot` onboarding，不分叉模型接入配置
+
+- 日期: 2026-03-22
+- 决策: `testclaw` 可以提供自己的 `onboard` 入口，但底层必须复用 `nanobot onboard`、`_load_runtime_config()` 与 provider 构造链路，不再维护独立的模型/provider 初始化协议
+- 原因: `testclaw` 的核心增量是测试会话隔离，不是重新定义模型接入；共享 onboarding 可以避免配置协议漂移，也让 CLI 文档路径更统一
 
 ---
 

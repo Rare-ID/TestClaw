@@ -53,3 +53,18 @@ def test_cli_commands(monkeypatch, tmp_path: Path):
     status = runner.invoke(app, ["test", "status"])
     assert status.exit_code == 0
     assert '"active_session"' in status.stdout
+
+
+def test_cli_onboard_delegates_to_nanobot(monkeypatch):
+    calls: list[str] = []
+
+    def fake_onboard():
+        calls.append("called")
+
+    monkeypatch.setattr("nanobot.cli.commands.onboard", fake_onboard)
+    runner = CliRunner()
+
+    result = runner.invoke(app, ["onboard"])
+
+    assert result.exit_code == 0
+    assert calls == ["called"]

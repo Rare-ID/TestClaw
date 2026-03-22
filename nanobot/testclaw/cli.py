@@ -48,6 +48,14 @@ def _exit_with_error(message: str) -> None:
     raise typer.Exit(1)
 
 
+@app.command("onboard")
+def onboard():
+    """Initialize shared nanobot config for testclaw / 初始化 testclaw 复用的 nanobot 配置。"""
+    from nanobot.cli.commands import onboard as nanobot_onboard
+
+    nanobot_onboard()
+
+
 @app.command("logo")
 def logo():
     """Print the ASCII testclaw logo / 输出 ASCII 风格的 testclaw logo。"""

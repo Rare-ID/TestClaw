@@ -62,9 +62,11 @@ python3 -m pip install -e .
 - Python 3.11 及以上
 - 在 `~/.nanobot/config.json` 中配置可用的模型 provider
 
+安装完成后，建议先执行一次 `testclaw onboard`，初始化 `testclaw` 复用的共享 `nanobot` 配置与 workspace。
+
 ## 模型配置
 
-`testclaw` 直接复用 `nanobot` 的 provider 配置体系。你只需要在 `~/.nanobot/config.json` 里配置 provider 和默认模型。
+`testclaw` 直接复用 `nanobot` 的 provider 配置体系。推荐先执行 `testclaw onboard` 做初始化；它底层复用的就是 `nanobot onboard` 那套 onboarding 流程。之后只需要在 `~/.nanobot/config.json` 里配置 provider 和默认模型。
 
 ### 示例：OpenAI 兼容接口
 
@@ -108,7 +110,17 @@ python3 -m pip install -e .
 
 如果你是第一次使用，推荐按下面顺序操作。
 
-### 1. 先配置模型
+### 1. 先初始化共享运行时配置
+
+先执行：
+
+```bash
+testclaw onboard
+```
+
+这个命令本质上是 `nanobot onboard` 的薄封装，会创建或刷新共享的 `~/.nanobot/config.json`、准备默认 workspace，并让 `testclaw` 和上游 `nanobot` 保持同一套 provider onboarding 流程。
+
+如果你本来就在用 `nanobot`，也可以继续直接执行 `nanobot onboard`；两者操作的是同一份共享配置。
 
 在开始测试之前，先确认 `~/.nanobot/config.json` 可用。
 
@@ -195,6 +207,7 @@ testclaw test reset
 ### 7. 最推荐的完整测试流程
 
 ```bash
+testclaw onboard
 testclaw test start
 testclaw test inject "你好"
 testclaw test inject "帮我做一个产品方案"

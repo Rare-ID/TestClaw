@@ -212,6 +212,15 @@ Every pitfall record must state:
 
 ## 10. Recent Changes
 
+### 2026-03-22
+
+- Change: Added a `testclaw onboard` command as a thin wrapper over `nanobot onboard`, so `testclaw` reuses the shared provider/model onboarding flow; updated both READMEs so first-time usage is explicitly “onboard first, then start testing”.
+- Impact: CLI entry points, first-run docs, model configuration guidance, reuse boundary with upstream onboarding.
+- Pitfall / Problem: Re-implementing provider/config bootstrap inside `testclaw` would make it look more self-contained in the short term, but it would quickly drift from upstream provider schema, workspace initialization, and channel default injection.
+- Root Cause: It is easy to confuse “independent test entry point” with “independent infrastructure bootstrap” and fail to separate test-session isolation from shared model onboarding.
+- Preventive Rule: Reuse `nanobot` onboarding/config loading for provider setup and shared workspace bootstrap; `testclaw` should add only its own testing entry point, not its own provider protocol.
+- Verification: Added a CLI test that confirms `testclaw onboard` delegates to `nanobot.cli.commands.onboard`, then ran `pytest tests/test_testclaw_cli.py`
+
 ### 2026-03-21
 
 - Change: Split README, product docs, execution manual, and frontend copy into separate Chinese and English versions rather than mixed bilingual content.
@@ -268,6 +277,13 @@ Every pitfall record must state:
 - Root Cause: Session cleanup was mistaken for full runtime isolation.
 - Preventive Rule: Each test must run inside `workspace/testclaw/sessions/<session_id>/workspace`; reset deletes the isolated workspace, not the reports.
 - Verification: Reset removes the isolated workspace, and the next run gets a new `session_id` and runtime directory.
+
+### PIT-006: Copying onboarding into `testclaw`
+
+- Symptom: If `testclaw` maintains its own provider/config bootstrap flow, the CLI, docs, and actual runtime can diverge into similar-looking but incompatible configuration paths.
+- Root Cause: “Independent test entry point” was treated as a reason to duplicate shared model onboarding infrastructure.
+- Preventive Rule: `testclaw` may expose its own onboarding command name, but the implementation should delegate to `nanobot onboard` or the same config/provider construction chain instead of copying schema and bootstrap logic.
+- Verification: CLI test verifies that `testclaw onboard` delegates upstream; both READMEs describe it as a shared configuration entry point.
 
 ---
 
@@ -338,6 +354,12 @@ Every pitfall record must state:
 - Date: 2026-03-21
 - Decision: README, product docs, AGENTS, and frontend copy should use separate Chinese and English versions. The page should display one language at a time with a switch entry.
 - Reason: Separate language versions are easier to read, easier to maintain, and align with user expectations.
+
+### DEC-012: `testclaw` reuses `nanobot` onboarding instead of forking model bootstrap
+
+- Date: 2026-03-22
+- Decision: `testclaw` may provide its own `onboard` entry point, but it must reuse `nanobot onboard`, `_load_runtime_config()`, and the same provider construction chain rather than defining a separate model/provider bootstrap protocol.
+- Reason: `testclaw` adds test-session isolation, not a new model integration layer. Shared onboarding avoids config drift and keeps the CLI onboarding path coherent.
 
 ---
 
